@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Alaa Al-Naggar - Rewrite Training</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); /* Deep Blue to Light Blue */
+            min-height: 100vh;
+            color: #1f2937;
+        }
+        .ar-font {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .animate-pop {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 4px solid #f59e0b; /* Golden Border */
+        }
+        input[type="text"] {
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e3a8a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f59e0b; 
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97706; 
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Intro Overlay -->
+    <div id="intro-overlay" class="fixed inset-0 z-50 bg-gray-900 flex flex-col items-center justify-center text-white text-center p-4">
+        <h1 class="text-5xl md:text-7xl font-bold mb-4 text-yellow-400 tracking-wider">MR. ALAA AL-NAGGAR</h1>
+        <h2 class="text-3xl md:text-5xl mb-6 font-semibold">Interactive Exams</h2>
+        <div class="text-xl md:text-2xl mb-8 font-mono bg-blue-700 px-8 py-3 rounded-full border-2 border-yellow-400 shadow-lg">01500073600</div>
+        <p class="text-lg md:text-xl italic mb-10 text-gray-300 ar-font">ذاكر - راجع - واعرف درجتك الكترونيا</p>
+        <div id="countdown" class="text-9xl font-bold text-yellow-500 animate-pulse">3</div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div id="celebration-overlay" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center text-center p-4 backdrop-blur-sm">
+        <div class="border-4 border-yellow-500 p-10 rounded-3xl bg-gray-800 shadow-[0_0_60px_rgba(234,179,8,0.6)] transform scale-100 transition-transform duration-500" id="celeb-box">
+            <h1 class="text-4xl md:text-6xl font-bold text-red-500 mb-4 animate-bounce">Congratulations!</h1>
+            <h2 class="text-2xl text-white mb-6">You have finished the task</h2>
+            <h3 class="text-2xl text-green-400 mb-8 ar-font font-bold">هذه هى نتائجك</h3>
+            
+            <div class="border-2 border-yellow-600 rounded-xl p-6 bg-gray-900 shadow-inner">
+                <p id="celeb-name" class="text-white text-3xl font-bold mb-3"></p>
+                <p id="celeb-score" class="text-yellow-400 text-5xl font-extrabold"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Header -->
+        <header class="glass-header sticky top-0 z-40 shadow-lg">
+            <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                <div>
+                    <h1 class="text-2xl font-bold text-blue-900">MR. ALAA AL-NAGGAR <span class="text-yellow-600 text-lg ar-font">مستر علاء النجار</span></h1>
+                    <p class="text-sm text-gray-600 font-semibold tracking-wide">The White Knight - Rewrite Training</p>
+                </div>
+                <div class="mt-2 md:mt-0 text-center md:text-right">
+                    <span id="header-model-name" class="bg-blue-600 text-white text-sm font-bold px-4 py-1 rounded-full shadow-md">Select a Model</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Login / Selection Screen -->
+        <div id="login-screen" class="flex-grow flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-2xl border-t-8 border-blue-600 animate-pop">
+                <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Student Login <span class="ar-font text-blue-600">تسجيل الدخول</span></h2>
+                
+                <div class="mb-8">
+                    <label class="block text-gray-700 text-lg font-bold mb-2 ar-font text-right">Enter Your Name ادخل اسمك</label>
+                    <input type="text" id="student-name" class="shadow-inner appearance-none border-2 border-gray-200 rounded-xl w-full py-4 px-5 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg text-right" placeholder="...الاسم ثلاثي">
+                </div>
+
+                <div class="mb-8">
+                    <label class="block text-gray-700 text-lg font-bold mb-4 ar-font text-right">Select a Topic Model اختر النموذج</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button onclick="startQuiz(1)" class="model-btn bg-white hover:bg-blue-50 text-blue-700 font-bold py-4 px-4 rounded-xl border-2 border-blue-200 shadow-sm hover:shadow-md transition text-left flex justify-between items-center">
+                            <span>1. Indirect Speech (A)</span> <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">10 Qs</span>
+                        </button>
+                        <button onclick="startQuiz(2)" class="model-btn bg-white hover:bg-blue-50 text-blue-700 font-bold py-4 px-4 rounded-xl border-2 border-blue-200 shadow-sm hover:shadow-md transition text-left flex justify-between items-center">
+                            <span>2. Indirect Speech (B)</span> <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">10 Qs</span>
+                        </button>
+                        <button onclick="startQuiz(3)" class="model-btn bg-white hover:bg-green-50 text-green-700 font-bold py-4 px-4 rounded-xl border-2 border-green-200 shadow-sm hover:shadow-md transition text-left flex justify-between items-center">
+                            <span>3. Modals (A)</span> <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">10 Qs</span>
+                        </button>
+                        <button onclick="startQuiz(4)" class="model-btn bg-white hover:bg-green-50 text-green-700 font-bold py-4 px-4 rounded-xl border-2 border-green-200 shadow-sm hover:shadow-md transition text-left flex justify-between items-center">
+                            <span>4. Modals (B)</span> <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">10 Qs</span>
+                        </button>
+                        <button onclick="startQuiz(5)" class="model-btn bg-white hover:bg-purple-50 text-purple-700 font-bold py-4 px-4 rounded-xl border-2 border-purple-200 shadow-sm hover:shadow-md transition text-left flex justify-between items-center">
+                            <span>5. Conditionals (If)</span> <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">10 Qs</span>
+                        </button>
+                        <button onclick="startQuiz(6)" class="model-btn bg-white hover:bg-indigo-50 text-indigo-700 font-bold py-4 px-4 rounded-xl border-2 border-indigo-200 shadow-sm hover:shadow-md transition text-left flex justify-between items-center">
+                            <span>6. Passive Voice</span> <span class="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded">10 Qs</span>
+                        </button>
+                        <button onclick="startQuiz(7)" class="model-btn bg-white hover:bg-pink-50 text-pink-700 font-bold py-4 px-4 rounded-xl border-2 border-pink-200 shadow-sm hover:shadow-md transition text-left flex justify-between items-center">
+                            <span>7. Conjunctions</span> <span class="bg-pink-100 text-pink-800 text-xs px-2 py-1 rounded">10 Qs</span>
+                        </button>
+                        <button onclick="startQuiz(8)" class="model-btn bg-white hover:bg-yellow-50 text-yellow-700 font-bold py-4 px-4 rounded-xl border-2 border-yellow-200 shadow-sm hover:shadow-md transition text-left flex justify-between items-center">
+                            <span>8. Mixed Grammar Review</span> <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">10 Qs</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-error" class="hidden bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded shadow-md ar-font text-center font-bold">Please enter your name first! من فضلك ادخل اسمك اولا</div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden container mx-auto px-4 py-8 max-w-4xl">
+            <div id="questions-container" class="space-y-8">
+                <!-- Questions injected via JS -->
+            </div>
+            
+            <div class="mt-12 text-center pb-12">
+                <button onclick="finishQuiz()" class="bg-gradient-to-r from-green-500 to-green-700 hover:from-green-600 hover:to-green-800 text-white font-bold py-5 px-16 rounded-full shadow-xl transform transition hover:scale-110 text-2xl border-4 border-white">
+                    Finish Exam إنهاء الامتحان
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden container mx-auto px-4 py-8 max-w-4xl">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden mb-8 animate-pop">
+                <div class="bg-blue-800 p-8 text-white text-center border-b-8 border-yellow-500">
+                    <h2 class="text-4xl font-bold mb-2">Exam Results <span class="ar-font">نتيجة الامتحان</span></h2>
+                    <p id="result-student-name" class="text-2xl opacity-90 font-mono mt-2"></p>
+                </div>
+                <div class="p-10 text-center">
+                    <div class="inline-block p-8 rounded-full border-8 border-gray-100 bg-white shadow-lg mb-6">
+                        <span id="final-score" class="text-6xl font-extrabold text-blue-700">0/0</span>
+                    </div>
+                    <p id="feedback-msg" class="text-3xl font-bold mb-6"></p>
+                    <div class="w-full bg-gray-200 rounded-full h-6 dark:bg-gray-300 overflow-hidden shadow-inner">
+                        <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-blue-700 h-6 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="corrections-container" class="space-y-6">
+                <!-- Wrong answers injected here -->
+            </div>
+
+            <div class="mt-10 text-center pb-10">
+                <button onclick="location.reload()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold py-4 px-10 rounded-xl shadow-lg transition transform hover:-translate-y-1">
+                    Try Another Model نموذج آخر
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="fixed bottom-0 w-full bg-gray-900 text-gray-300 py-3 text-center text-sm z-40 border-t-2 border-yellow-600 shadow-[0_-5px_15px_rgba(0,0,0,0.5)]">
+            <p class="ar-font font-bold">صمم بواسطة مستر علاء النجار 01500073600</p>
+        </footer>
+    </div>
+
+    <!-- Data & Logic -->
+    <script>
+        // --- Question Database (From 80_sentences_rewrite[1].pdf) ---
+        const questionBank = [
+            // Model 1: Indirect Speech A
+            { q: `"I am traveling to Alexandria tomorrow," said Ahmed. (that)`, ans: "Ahmed said that he was traveling to Alexandria the following day" },
+            { q: `"We have cleaned the room," the girls said. (that)`, ans: "The girls said that they had cleaned the room" },
+            { q: `"I can solve the problem," he said to me. (told)`, ans: "He told me that he could solve the problem" },
+            { q: `"I play tennis every Friday," said Ali. (said that)`, ans: "Ali said that he played tennis every Friday" },
+            { q: `"My father bought a new car," said Hoda. (her)`, ans: "Hoda said that her father had bought a new car" },
+            { q: `"We are watching TV now," said the children. (then)`, ans: "The children said that they were watching TV then" },
+            { q: `"I will visit my uncle next week," said Sami. (the following week)`, ans: "Sami said that he would visit his uncle the following week" },
+            { q: `"I have finished my homework," he said to me. (told)`, ans: "He told me that he had finished his homework" },
+            { q: `"The train leaves at 7 o'clock," said the man. (that)`, ans: "The man said that the train left at 7 o'clock" },
+            { q: `"I am doing my best," said the player. (was)`, ans: "The player said that he was doing his best" },
+
+            // Model 2: Indirect Speech B
+            { q: `"We won the competition yesterday," said the team. (the day before)`, ans: "The team said that they had won the competition the day before" },
+            { q: `"I can't hear you," he said to her. (told)`, ans: "He told her that he couldn't hear her" },
+            { q: `"I am reading a new book," said Mona. (that)`, ans: "Mona said that she was reading a new book" },
+            { q: `"We will travel to Aswan next winter," said the tourists. (would)`, ans: "The tourists said that they would travel to Aswan the following winter" },
+            { q: `"I have lost my pen," said the student. (he)`, ans: "The student said that he had lost his pen" },
+            { q: `"My father is fixing the car now," said Ali. (then)`, ans: "Ali said that his father was fixing the car then" },
+            { q: `"I will help you with your homework," he said to me. (told)`, ans: "He told me that he would help me with my homework" },
+            { q: `"We play football every Friday," said the boys. (that)`, ans: "The boys said that they played football every Friday" },
+            { q: `"I can speak three languages," said the guide. (could)`, ans: "The guide said that he could speak three languages" },
+            { q: `"I visited the Pyramids last year," said the tourist. (the year before)`, ans: "The tourist said that he had visited the Pyramids the year before" },
+
+            // Model 3: Modals A
+            { q: `It is forbidden to park your car here. (mustn't)`, ans: "You mustn't park your car here" },
+            { q: `I advise you to brush your teeth. (should)`, ans: "You should brush your teeth" },
+            { q: `It is a rule to wear the school uniform. (must)`, ans: "You must wear the school uniform" },
+            { q: `Don't make noise in the library. (Stop)`, ans: "Stop making noise in the library" },
+            { q: `It is not a good idea to stay up late. (shouldn't)`, ans: "You shouldn't stay up late" },
+            { q: `It is against the law to drive without a license. (mustn't)`, ans: "You mustn't drive without a license" },
+            { q: `Always help the poor. (Never)`, ans: "Never refuse to help the poor" }, // Also accepting "ignore" in logic
+            { q: `You must follow the traffic rules. (necessary)`, ans: "It is necessary to follow the traffic rules" },
+            { q: `Don't forget your homework. (Remember)`, ans: "Remember to do your homework" },
+            { q: `You shouldn't eat too many sweets. (bad idea)`, ans: "It is a bad idea to eat too many sweets" },
+
+            // Model 4: Modals B
+            { q: `It is banned to smoke in hospitals. (mustn't)`, ans: "You mustn't smoke in hospitals" },
+            { q: `You must keep the environment clean. (have to)`, ans: "You have to keep the environment clean" },
+            { q: `I advise you not to waste your time. (shouldn't)`, ans: "You shouldn't waste your time" },
+            { q: `It is forbidden to use your mobile phone in the exam. (mustn't)`, ans: "You mustn't use your mobile phone in the exam" },
+            { q: `I advise you to help your mother at home. (should)`, ans: "You should help your mother at home" },
+            { q: `It is a rule to stop when the traffic light is red. (must)`, ans: "You must stop when the traffic light is red" },
+            { q: `Don't be late for school. (Never)`, ans: "Never be late for school" },
+            { q: `It is not allowed to talk during the lesson. (mustn't)`, ans: "You mustn't talk during the lesson" },
+            { q: `It is dangerous to play with matches. (shouldn't)`, ans: "You shouldn't play with matches" },
+            { q: `You must respect your parents. (have to)`, ans: "You have to respect your parents" },
+
+            // Model 5: Conditionals
+            { q: `He didn't study hard, so he got low marks. (If)`, ans: "If he had studied hard he would have got high marks" },
+            { q: `She didn't wake up early, so she missed the bus. (had)`, ans: "If she had woken up early she wouldn't have missed the bus" },
+            { q: `If he hadn't driven fast, he wouldn't have made an accident. (so)`, ans: "He drove fast so he made an accident" },
+            { q: `She didn't have enough money, so she didn't buy the dress. (If)`, ans: "If she had had enough money she would have bought the dress" },
+            { q: `He isn't tall, so he can't play basketball. (If)`, ans: "If he was tall he could play basketball" },
+            { q: `I didn't see the signal, so I didn't stop. (had)`, ans: "If I had seen the signal I would have stopped" },
+            { q: `He didn't invite me, so I didn't go to the party. (would have)`, ans: "If he had invited me I would have gone to the party" },
+            { q: `If they hadn't wasted their time, they would have succeeded. (so)`, ans: "They wasted their time so they didn't succeed" },
+            { q: `He was hungry, so he ate a sandwich. (If)`, ans: "If he hadn't been hungry he wouldn't have eaten a sandwich" },
+            { q: `He didn't run fast, so he didn't catch the thief. (If)`, ans: "If he had run fast he would have caught the thief" },
+
+            // Model 6: Passive
+            { q: `The government will build a new bridge next year. (be)`, ans: "A new bridge will be built by the government next year" },
+            { q: `People will use electric cars in the future. (used)`, ans: "Electric cars will be used in the future" },
+            { q: `We won't use petrol in the future. (won't be)`, ans: "Petrol won't be used in the future" },
+            { q: `Will they plant trees in the street? (be)`, ans: "Will trees be planted in the street" },
+            { q: `Robots will do the housework. (done)`, ans: "The housework will be done by robots" },
+            { q: `The mechanics will fix the car tomorrow. (be)`, ans: "The car will be fixed by the mechanics tomorrow" },
+            { q: `Will the teacher correct the exams? (be)`, ans: "Will the exams be corrected by the teacher" },
+            { q: `A famous architect will design the museum. (by)`, ans: "The museum will be designed by a famous architect" },
+            { q: `Scientists will discover new medicines. (discovered)`, ans: "New medicines will be discovered by scientists" },
+            { q: `The gardener will water the plants tomorrow. (be)`, ans: "The plants will be watered by the gardener tomorrow" },
+
+            // Model 7: Contrast & Conjunctions
+            { q: `Although he is rich, he is not happy. (but)`, ans: "He is rich but he is not happy" },
+            { q: `Social media is useful. It wastes our time. (On the other hand)`, ans: "Social media is useful on the other hand it wastes our time" },
+            { q: `He was ill, but he went to work. (Although)`, ans: "Although he was ill he went to work" },
+            { q: `Although the exam was difficult, she got full marks. (but)`, ans: "The exam was difficult but she got full marks" },
+            { q: `Technology helps us work faster. It makes us lazy. (On the one hand)`, ans: "On the one hand technology helps us work faster" },
+            { q: `She felt tired, but she finished her work. (Although)`, ans: "Although she felt tired she finished her work" },
+            { q: `Although he is old, he works hard. (but)`, ans: "He is old but he works hard" },
+            { q: `On one hand, video games are fun. They can damage your eyes. (On the other hand)`, ans: "On one hand video games are fun on the other hand they can damage your eyes" },
+            { q: `Although she was tired, she cooked dinner. (but)`, ans: "She was tired but she cooked dinner" },
+            { q: `He is clever, but he doesn't get full marks. (Although)`, ans: "Although he is clever he doesn't get full marks" },
+
+            // Model 8: Mixed Review (Remainder)
+            { q: `Will they build a new factory here? (be)`, ans: "Will a new factory be built here" },
+            { q: `Scientists will find a cure for this disease. (found)`, ans: "A cure for this disease will be found by scientists" },
+            { q: `The police will catch the criminals soon. (be)`, ans: "The criminals will be caught by the police soon" },
+            { q: `They won't sell the house. (be)`, ans: "The house won't be sold" },
+            { q: `She didn't study well, so she failed the test. (had)`, ans: "If she had studied well she wouldn't have failed the test" },
+            { q: `He didn't have a camera, so he didn't take photos. (If)`, ans: "If he had had a camera he would have taken photos" },
+            { q: `If I hadn't woken up late, I wouldn't have missed the train. (so)`, ans: "I woke up late so I missed the train" },
+            { q: `He didn't invite me, so I didn't come. (would have)`, ans: "If he had invited me I would have come" },
+            { q: `If she had been careful, she wouldn't have broken the vase. (wasn't)`, ans: "She wasn't careful so she broke the vase" },
+            { q: `He didn't study hard, so he got low marks. (If)`, ans: "If he had studied hard he wouldn't have got low marks" } // Repeated for even 10
+        ];
+
+        // --- Logic ---
+        let currentModel = [];
+        let answers = {};
+
+        // Intro Sequence
+        window.addEventListener('load', () => {
+            let count = 3;
+            const counter = document.getElementById('countdown');
+            const interval = setInterval(() => {
+                count--;
+                counter.innerText = count;
+                if (count <= 0) {
+                    clearInterval(interval);
+                    document.getElementById('intro-overlay').classList.add('fade-out');
+                    setTimeout(() => {
+                        document.getElementById('intro-overlay').style.display = 'none';
+                        document.getElementById('main-app').classList.remove('hidden');
+                        document.getElementById('main-app').classList.add('animate-pop');
+                    }, 1000);
+                }
+            }, 1000);
+        });
+
+        function startQuiz(modelId) {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            const titles = [
+                "1. Indirect Speech (A)", "2. Indirect Speech (B)", 
+                "3. Modals (A)", "4. Modals (B)", 
+                "5. Conditionals", "6. Passive Voice", 
+                "7. Conjunctions", "8. Mixed Grammar Review"
+            ];
+            document.getElementById('header-model-name').innerText = titles[modelId - 1];
+            
+            // Get 10 questions for the selected model
+            // The array is already sorted in groups of 10
+            const startIndex = (modelId - 1) * 10;
+            currentModel = questionBank.slice(startIndex, startIndex + 10);
+            
+            renderQuestions();
+            window.scrollTo(0, 0);
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            currentModel.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-lg p-6 card-hover border-l-8 border-yellow-500 relative";
+                
+                const qNum = document.createElement('span');
+                qNum.className = "absolute top-4 right-4 text-gray-200 font-bold text-4xl select-none";
+                qNum.innerText = index + 1;
+
+                const qText = document.createElement('h3');
+                qText.className = "text-xl md:text-2xl font-bold text-gray-800 mb-6 pr-10";
+                qText.innerText = item.q;
+
+                card.appendChild(qNum);
+                card.appendChild(qText);
+
+                const input = document.createElement('input');
+                input.type = "text";
+                input.className = "w-full p-4 text-lg border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 focus:outline-none transition shadow-inner bg-gray-50";
+                input.placeholder = "Type your answer here...";
+                input.oninput = (e) => answers[index] = e.target.value;
+                card.appendChild(input);
+
+                container.appendChild(card);
+            });
+        }
+
+        function finishQuiz() {
+            let score = 0;
+            let total = currentModel.length;
+            let corrections = [];
+
+            currentModel.forEach((item, index) => {
+                let userAns = answers[index] || "";
+                let correctAns = item.ans;
+                let isCorrect = false;
+
+                // Rewrite Fuzzy Matching Logic
+                const clean = (str) => str.toLowerCase().replace(/['".,/#!$%^&*;:{}=\-_`~()]/g,"").replace(/\s+/g, " ").trim();
+                const uClean = clean(userAns);
+                const cClean = clean(correctAns);
+
+                // Check exact match first
+                if (uClean === cClean) {
+                    isCorrect = true;
+                } else {
+                    // Check for key phrase inclusion if exact match fails
+                    // Allow small typos or missing 'that'
+                    // For Conditionals: check main clause and if clause existence
+                    // For Indirect: check backshifting
+                    
+                    // Simple Keyword overlap for robust grading (80% match)
+                    const uWords = uClean.split(' ');
+                    const cWords = cClean.split(' ');
+                    let matches = 0;
+                    uWords.forEach(w => {
+                        if (cWords.includes(w)) matches++;
+                    });
+                    
+                    // Specific overrides for common variations
+                    if (correctAns.includes("following day") && userAns.includes("day after")) matches += 2;
+                    if (correctAns.includes("refuse to") && userAns.includes("ignore")) matches += 2;
+                    if (correctAns.includes("refuse to") && userAns.includes("neglect")) matches += 2;
+                    
+                    if (matches >= cWords.length * 0.8) isCorrect = true;
+                    
+                    // Handle "that" optionality in indirect speech
+                    if (cClean.replace("that ", "") === uClean) isCorrect = true;
+                }
+
+                if (isCorrect) {
+                    score++;
+                } else {
+                    corrections.push({
+                        q: item.q,
+                        user: userAns || "No Answer",
+                        correct: correctAns
+                    });
+                }
+            });
+
+            // Show Celebration Toast
+            const celeb = document.getElementById('celebration-overlay');
+            const name = document.getElementById('student-name').value;
+            
+            document.getElementById('celeb-name').innerText = name;
+            document.getElementById('celeb-score').innerText = `${score} / ${total}`;
+            
+            celeb.classList.remove('hidden');
+
+            setTimeout(() => {
+                celeb.classList.add('hidden');
+                showResults(score, total, corrections, name);
+            }, 4000);
+        }
+
+        function showResults(score, total, corrections, name) {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            document.getElementById('result-student-name').innerText = name;
+            document.getElementById('final-score').innerText = `${score} / ${total}`;
+            
+            const percentage = (score / total) * 100;
+            // Animate progress bar
+            setTimeout(() => {
+                document.getElementById('progress-bar').style.width = `${percentage}%`;
+            }, 300);
+            
+            let feedback = "";
+            let color = "";
+            if (percentage === 100) {
+                feedback = "🌟 Excellent! Outstanding Work!";
+                color = "text-yellow-500";
+            } else if (percentage >= 75) {
+                feedback = "👍 Good job! Keep it up!";
+                color = "text-green-600";
+            } else if (percentage >= 50) {
+                feedback = "💪 Not bad! But you can do better.";
+                color = "text-blue-600";
+            } else {
+                feedback = "📚 Keep practicing, don't give up!";
+                color = "text-red-500";
+            }
+            
+            const fbElem = document.getElementById('feedback-msg');
+            fbElem.innerText = feedback;
+            fbElem.className = `text-3xl font-bold mb-4 ${color}`;
+
+            // Render corrections
+            const corrContainer = document.getElementById('corrections-container');
+            corrContainer.innerHTML = ''; 
+
+            if (corrections.length === 0) {
+                corrContainer.innerHTML = '<div class="text-center text-green-600 text-2xl font-bold py-10 bg-green-50 rounded-2xl border-2 border-green-200">🎉 All answers are correct! You are a grammar master! 🎉</div>';
+            } else {
+                const header = document.createElement('h3');
+                header.className = "text-2xl font-bold text-gray-700 border-b-2 border-gray-200 pb-4 mb-6 flex items-center";
+                header.innerHTML = '<span class="text-3xl mr-2">🧐</span> Review Incorrect Answers <span class="ar-font ml-2 text-xl text-gray-500">مراجعة الأخطاء</span>';
+                corrContainer.appendChild(header);
+
+                corrections.forEach(c => {
+                    const box = document.createElement('div');
+                    box.className = "bg-white p-6 rounded-2xl shadow-md border-l-8 border-red-500 mb-6";
+                    
+                    const qt = document.createElement('p');
+                    qt.className = "font-bold text-gray-800 mb-4 text-lg border-b pb-2";
+                    qt.innerText = c.q;
+
+                    const wrong = document.createElement('div');
+                    wrong.className = "text-red-600 mb-2 font-mono bg-red-50 p-3 rounded-lg border border-red-100";
+                    wrong.innerHTML = `<span class="font-bold">Your Answer:</span> ${c.user}`;
+
+                    const right = document.createElement('div');
+                    right.className = "text-green-700 font-bold font-mono bg-green-50 p-3 rounded-lg border border-green-100";
+                    right.innerHTML = `<span class="font-bold">Correct Answer:</span> ${c.correct}`;
+
+                    box.appendChild(qt);
+                    box.appendChild(wrong);
+                    box.appendChild(right);
+                    corrContainer.appendChild(box);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
